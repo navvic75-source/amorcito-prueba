@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Para Nosotros - Xavi y Ari</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --glass-bg: rgba(20, 0, 10, 0.6);
+            --glass-border: rgba(255,255,255,0.12);
+            --text-main: #f5f5f5; 
+            --accent-gold: #d4af37; 
+            --accent-red: #ff2d55;
+            --shadow-card: 0 15px 35px rgba(0,0,0,0.6);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh; 
+            color: var(--text-main); 
+            
+            /* FOTO DE FONDO LOCAL */
+            background: url('fondo_xavi_ari.jpg') center/cover fixed;
+            
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+        
+        body::before { 
+            content: '';
+            position: fixed; inset: 0; 
+            background: linear-gradient(135deg, rgba(20,0,0,0.85), rgba(60,10,20,0.8));
+            z-index: -1;
+            mix-blend-mode: multiply;
+        }
+
+        h1, h2, h3, .fancy-title { font-family: 'Playfair Display', serif; letter-spacing: 0.5px; }
+        .container { max-width: 600px; margin: 0 auto; }
+
+        /* Tarjetas de Cristal */
+        .glass-card { 
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 20px; box-shadow: var(--shadow-card); 
+            padding: 25px; margin-bottom: 30px; 
+            text-align: center;
+        }
+
+        .section-title { 
+            color: var(--accent-red);
+            border-bottom: 1px solid rgba(255, 45, 85, 0.3); 
+            padding-bottom: 10px; margin-bottom: 20px; font-size: 1.4rem;
+        }
+
+        /* Botones */
+        .btn-hot { 
+            width: 100%;
+            padding: 15px; border: none; border-radius: 30px;
+            color: white; font-weight: 600; letter-spacing: 1px; 
+            cursor: pointer; text-transform: uppercase;
+            background: linear-gradient(135deg, #ff2d55, #c21535);
+            box-shadow: 0 5px 20px rgba(255, 45, 85, 0.4); 
+            transition: transform 0.2s;
+            margin-top: 15px;
+        }
+        .btn-hot:active { transform: scale(0.98); }
+
+        /* BOTÓN DE MÚSICA (NUEVO ESTILO) */
+        .music-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .music-toggle-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-gold);
+            color: #000;
+        }
+
+        /* ESTILOS ESPECÍFICOS */
+
+        /* Termómetro */
+        .slider-container { margin: 20px 0; }
+        input[type=range] { width: 100%; -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 25px; width: 25px; border-radius: 50%;
+            background: #fff; cursor: pointer; margin-top: -10px; box-shadow: 0 0 10px white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px; cursor: pointer;
+            background: linear-gradient(to right, #ffd1dc, #ff2d55, #8b0000); border-radius: 5px;
+        }
+        #heat-text { font-size: 1.1rem; min-height: 50px; display: flex; align-items: center; justify-content: center; font-style: italic; margin-top: 15px;}
+
+        /* Dados */
+        .dice-container { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
+        .dice {
+            width: 120px;
+            height: 100px; background: rgba(255,255,255,0.1);
+            border: 1px solid var(--accent-gold); border-radius: 10px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+        .dice span { display: block; font-size: 2rem; margin-bottom: 5px; }
+
+        /* Menú */
+        .menu-group { text-align: left; margin-bottom: 20px; }
+        .menu-group h4 { color: var(--accent-gold); margin-bottom: 10px; font-size: 1rem; }
+        .menu-item { 
+            display: block;
+            padding: 10px; margin-bottom: 8px;
+            background: rgba(255,255,255,0.05); border-radius: 8px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .menu-item input { margin-right: 10px; accent-color: var(--accent-red); transform: scale(1.2); }
+        .menu-item:hover { background: rgba(255,255,255,0.1); }
+
+        /* Espejo */
+        .mirror-container { 
+            position: relative;
+            width: 100%; max-width: 300px; height: 200px; 
+            margin: 0 auto; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+        .hidden-content {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=600&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; color: white; text-shadow: 0 2px 4px black;
+            z-index: 1;
+        }
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; cursor: crosshair; }
+
+        /* Vibración */
+        .vibe-btn {
+            background: rgba(255, 45, 85, 0.2);
+            border: 1px solid var(--accent-red);
+            width: 60px; height: 60px; border-radius: 50%; color: #fff; font-size: 1.5rem;
+            cursor: pointer; transition: 0.3s;
+            margin: 0 10px;
+        }
+        .vibe-btn:active { transform: scale(0.9); background: var(--accent-red); }
+
+        /* Cartas */
+        .cards-wrapper { display: flex; justify-content: center; gap: 10px; margin: 20px 0; perspective: 1000px; }
+        .card-container { width: 85px; height: 120px; cursor: pointer; position: relative; }
+        .card-inner {
+            position: relative;
+            width: 100%; height: 100%; text-align: center;
+            transition: transform 0.8s; transform-style: preserve-3d;
+        }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3); border: 1px solid var(--accent-gold);
+        }
+        .card-front { background: linear-gradient(135deg, #1a1a1a, #000); font-size: 1.8rem; color: var(--accent-gold); }
+        .card-back { background: #fff; color: #000; transform: rotateY(180deg); font-size: 0.7rem; padding: 5px; font-weight: bold; }
+
+        /* Confesionario */
+        .secret-area {
+            width: 100%;
+            background: rgba(0,0,0,0.3); border: 1px dashed var(--accent-red);
+            color: #fff; padding: 15px; border-radius: 10px; margin-bottom: 10px;
+            font-family: 'Montserrat'; resize: none;
+        }
+        .secret-area:focus { outline: none; background: rgba(0,0,0,0.5); }
+
+        /* Timer */
+        .timer-bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; margin-top: 15px; overflow: hidden; }
+        .timer-bar-fill { height: 100%; width: 100%; background: var(--accent-red); transition: width 1s linear; }
+
+        /* Animación Pánico */
+        @keyframes pulse { 
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); } 
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); } 
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); } 
+        }
+
+    </style>
+</head>
+<body>
+
+    <button id="musicBtn" class="music-toggle-btn" onclick="toggleMusic()">
+        🎵
+    </button>
+    <audio id="bgMusic" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+        </audio>
+    <div class="container">
+        
+        <div style="text-align:center; margin-bottom:30px; animation: fadeInSlow 1.5s;">
+            <h1 style="font-size: 2.5rem; color: var(--accent-red);">Solo Tú y Yo bb</h1>
+            <p style="opacity: 0.7;">Zona VIP - Prohibido mucha ropa 😈</p>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🔥 ¿Cómo te sientes hoy?</h3>
+            <div class="slider-container">
+                <input type="range" min="0" max="100" value="50" id="heat-slider" oninput="updateHeat()">
+            </div>
+            <p id="heat-text">Mueve el círculo mi Ari 🥂 ...</p>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">📳 Siente mis Latidos</h3>
+            <p style="font-size:0.9rem; margin-bottom:20px;">Pon el celular en tu pecho (o donde quieras) y toca:</p>
+            <div style="display:flex; justify-content:center;">
+                <button class="vibe-btn" onclick="vibratePhone([200, 100, 200, 100])">💓</button>
+                <button class="vibe-btn" onclick="vibratePhone([1000, 200, 1000])">🌊</button>
+                <button class="vibe-btn" onclick="vibratePhone([100,50,100,50,100,50,500])">⚡</button>
+            </div>
+            <p style="font-size:0.7rem; opacity:0.5; margin-top:10px;">(Si te gusta me avisas mi vida, ando modo creativo 🔥 )</p>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🎲 Los Dados del Destino</h3>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Lo que salga, es ley por 1 minuto.</p>
+            <div class="dice-container">
+                <div class="dice" id="dice-action"><span>👄</span><div id="txt-action">???</div></div>
+                <div class="dice" id="dice-body"><span>📍</span><div id="txt-body">???</div></div>
+            </div>
+            <button class="btn-hot" onclick="rollDice()">Lanzar Dados</button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🃏 Elige tu Reto</h3>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Toca una carta. Tienes que cumplirlo 🙈.</p>
+            <div class="cards-wrapper">
+                <div class="card-container" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">Quítate una prenda ahora mismo 🔥</div>
+                    </div>
+                </div>
+                <div class="card-container" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">Bésame el cuello por 1 minuto ⏱️</div>
+                    </div>
+                </div>
+                <div class="card-container" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">Susúrrame algo sucio al oído 🙊🔥</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-hot" style="background:transparent; border:1px solid #fff; font-size:0.8rem;" onclick="resetCards()">Barajar de nuevo 🔄</button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🙊 Verdad o Reto</h3>
+            <div id="vor-display" style="min-height:60px; display:flex; align-items:center; justify-content:center; font-style:italic; font-size:1.1rem; margin-bottom:20px; color:#fff;">
+                ¿Te atreves a jugar?
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-hot" style="background:#444; margin-top:0;" onclick="playVoR('verdad')">Verdad 😇</button>
+                <button class="btn-hot" style="margin-top:0;" onclick="playVoR('reto')">Reto 🔥</button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">⏱️ Contrarreloj de Pasión</h3>
+            <p style="font-size:0.9rem;"> 🌡️ Tienes 60 segundos para subirme la temperatura sin usar las manos 🔥.</p>
+            <div class="timer-bar-bg"><div id="timer-fill" class="timer-bar-fill"></div></div>
+            <button id="btn-timer" class="btn-hot" onclick="startKissTimer()">¡EMPEZAR YA!</button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">📋 Tu Pedido para Hoy</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 20px;">Arma tu noche ideal, el chef Xavi está listo 🙈.</p>
+            <form id="sexy-menu">
+                <div class="menu-group">
+                    <h4>Entradas (Preliminares)</h4>
+                    <label class="menu-item"><input type="checkbox" value="Masaje con aceite"> 🧴 Masaje con aceite</label>
+                    <label class="menu-item"><input type="checkbox" value="Baile privado"> 💃 Baile privado</label>
+                    <label class="menu-item"><input type="checkbox" value="Besos por todo el cuerpo"> 💋 Besos infinitos</label>
+                </div>
+                <div class="menu-group">
+                    <h4>Plato Fuerte</h4>
+                    <label class="menu-item"><input type="checkbox" value="Tú arriba"> ⬆️ Tú tienes el control</label>
+                    <label class="menu-item"><input type="checkbox" value="Vic arriba"> ⬇️ Déjate llevar</label>
+                    <label class="menu-item"><input type="checkbox" value="Sorpréndeme"> 🎁 Sorpresa del Chef</label>
+                </div>
+                <div class="menu-group">
+                    <h4>Postre</h4>
+                    <label class="menu-item"><input type="checkbox" value="Ducha juntos"> 🚿 Ducha juntos 🙈</label>
+                    <label class="menu-item"><input type="checkbox" value="Dormir cucharita"> 😴 Dormir cucharita</label>
+                </div>
+            </form>
+            <button class="btn-hot" onclick="sendOrder()">📞 Enviar Pedido 🙈</button>
+        </div>
+
+        <div class="glass-card" style="border:1px dashed var(--accent-gold);">
+            <h3 class="section-title">🏦 Cheque al Portador</h3>
+            <p style="font-size:0.8rem; margin-bottom:15px; opacity:0.8;">Escribe tu deseo, yo lo pago.</p>
+            
+            <div style="background:#fff; color:#000; padding:20px; border-radius:10px; text-align:left; font-family:'Playfair Display'; position:relative;">
+                <div style="position:absolute; top:10px; right:15px; font-weight:bold; color:#888;">N° 0069</div>
+                <p>Páguese a la orden de: <strong>Ari</strong></p>
+                <p style="margin-top:10px;">La cantidad de:</p>
+                <input type="text" id="check-amount" placeholder="Ej: 100 besos / Una cena..." style="width:100%; border:none; border-bottom:1px solid #000; background:transparent; font-family:'Montserrat'; padding:5px; outline:none;">
+                <p style="margin-top:15px; font-size:0.8rem; text-align:right;">Firma: Xavi (Autorizado)</p>
+            </div>
+            <button class="btn-hot" onclick="cashCheck()">💸 Cobrar Cheque</button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🤫 Tu Fantasía Secreta</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 15px;">Escríbela. Al enviarla se autodestruirá de aquí...</p>
+            <textarea id="fantasy-text" class="secret-area" rows="3" placeholder="Me gustaría que..."></textarea>
+            <button class="btn-hot" onclick="sendFantasy()">🔥 Quemar y Enviar</button>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🌫️ El Espejo del Baño</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 15px;">Está empañado... usa tu dedito para limpiar y ver mi propuesta 😏.</p>
+            <div class="mirror-container">
+                <div class="hidden-content">
+                    <h2 style="font-family:'Playfair Display'">Soy todo tuyo</h2>
+                    <p>Pídeme lo que quieras ❤️</p>
+                </div>
+                <canvas id="fog-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title">🚨 Emergencia de Amor</h3>
+            <p style="font-size:0.9rem;">Úsalo solo si es urgente...</p>
+            <button id="panic-btn" 
+                    style="width:100px; height:100px; border-radius:50%; background:radial-gradient(circle, #ff0000, #990000); border:4px solid rgba(255,255,255,0.3); color:#fff; font-size:2rem; box-shadow:0 0 20px #ff0000; cursor:pointer; margin-top:20px; animation: pulse 1s infinite;"
+                    onclick="sendPanic()">
+                🆘
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // CONFIGURACIÓN
+        const PHONE_NUMBER = '593978875528'; 
+
+        // 1. TERMÓMETRO
+        function updateHeat() {
+            const val = document.getElementById('heat-slider').value;
+            const text = document.getElementById('heat-text');
+            const emojis = ["😇", "", "😳", "", "🔥", ""];
+            
+            if (val < 20) text.innerText = `${emojis[0]} Solo quiero abracitos tiernos 🥺.`;
+            else if (val < 40) text.innerText = `${emojis[1]} 😊 Unos besitos suaves no estarían mal 😇.`;
+            else if (val < 60) text.innerText = `${emojis[2]} Mmmm, se me está antojando algo más 🙈...`;
+            else if (val < 80) text.innerText = `${emojis[3]}🌡️ Tengo calor, mucha calor 🙊...`;
+            else text.innerHTML = `<span style="color:var(--accent-red); font-weight:bold;">${emojis[5]} ALERTA: Hoy no te salvas, te quiero para mi solita 🤫.</span>`;
+        }
+
+        // 2. VIBRACIÓN
+        function vibratePhone(pattern) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            } else {
+                alert("Tu dispositivo no soporta vibración web, pero imagina que vibra ❤️");
+            }
+        }
+
+        // 3. DADOS
+        const actions = ["Besar ", "Lamer", "Morder 🙊", "Soplar", "Acariciar", "Masajear 🔥"];
+        const parts = ["Cuello", "Oreja", "Espalda", "Muslos", "Ombligo", "Labios"];
+        function rollDice() {
+            const d1 = document.getElementById('txt-action');
+            const d2 = document.getElementById('txt-body');
+            let counter = 0;
+            const interval = setInterval(() => {
+                d1.innerText = actions[Math.floor(Math.random() * actions.length)];
+                d2.innerText = parts[Math.floor(Math.random() * parts.length)];
+                counter++;
+                if(counter > 10) {
+                    clearInterval(interval);
+                    d1.style.color = "#ff2d55"; d1.style.fontWeight = "bold";
+                    d2.style.color = "#ff2d55"; d2.style.fontWeight = "bold";
+                }
+            }, 100);
+        }
+
+        // 4. CARTAS
+        function resetCards() {
+            document.querySelectorAll('.card-container').forEach(c => c.classList.remove('flipped'));
+        }
+
+        // 5. TIMER BESOS
+        function startKissTimer() {
+            const bar = document.getElementById('timer-fill');
+            const btn = document.getElementById('btn-timer');
+            bar.style.width = '100%';
+            btn.disabled = true; btn.innerText = "¡Corre tiempo! 🔥";
+            setTimeout(() => { bar.style.width = '0%'; }, 100);
+            
+            setTimeout(() => {
+                alert("¡TIEMPO! 🛑 Si no lo lograste... te toca castigo.");
+                btn.disabled = false; btn.innerText = "Intentar de nuevo"; bar.style.width = '100%';
+            }, 60000);
+        }
+
+        // 6. MENÚ
+        function sendOrder() {
+            const checked = document.querySelectorAll('#sexy-menu input:checked');
+            if(checked.length === 0) { alert("¡Selecciona al menos un antojo amor! 😒"); return; }
+            let msg = "🔥 *Nuevo Pedido de Ari* 🔥\n\n";
+            checked.forEach(item => { msg += "✅ " + item.value + "\n"; });
+            msg += "\nTe espero... no tardes mi vida. ⏳";
+            window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // 7. CONFESIONARIO
+        function sendFantasy() {
+            const text = document.getElementById('fantasy-text').value;
+            if(!text) { alert("Escribe algo primero... 😉"); return; }
+            document.getElementById('fantasy-text').value = "🔥 Quemando evidencia...";
+            document.getElementById('fantasy-text').style.background = "#ff2d55";
+            setTimeout(() => {
+                window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent("SECRET 🤫: " + text)}`, '_blank');
+                document.getElementById('fantasy-text').value = "";
+                document.getElementById('fantasy-text').style.background = "rgba(0,0,0,0.3)";
+            }, 1000);
+        }
+
+        // 8. VERDAD O RETO
+        const truths = [
+            "¿Cuál es tu fantasía que nunca me has dicho 🔥?",
+            "¿Qué es lo primero que me vieras si estuviera desnudo 🙊?",
+            "¿En qué lugar te gustaría hacerlo 😉?",
+            "¿Qué ropa mía te gusta más 😉 ?",
+            "Del 1 al 10, ¿qué tan caliente estás ahora 📷🔥?"
+        ];
+        const dares = [
+            "Envíame una foto de lo que llevas puesto ahora 📷😉.",
+            "Graba un audio gimiendo mi nombre 🔥.",
+            "Ponte hielo en el cuello y mándame foto 🤫.",
+            "Dame un beso de 30 segundos la próxima vez que me veas 👄.",
+            "Escribe 'Te deseo' en tu cuerpo y mándame foto 🤫📷."
+        ];
+        function playVoR(type) {
+            const display = document.getElementById('vor-display');
+            display.style.opacity = 0;
+            setTimeout(() => {
+                if(type === 'verdad') {
+                    display.innerText = truths[Math.floor(Math.random() * truths.length)];
+                    display.style.color = "#a8e6cf"; 
+                } else {
+                    display.innerText = dares[Math.floor(Math.random() * dares.length)];
+                    display.style.color = "#ff8b94"; 
+                }
+                display.style.opacity = 1;
+            }, 300);
+        }
+
+        // 9. CHEQUE
+        function cashCheck() {
+            const val = document.getElementById('check-amount').value;
+            if(!val) { alert("Llena el cheque primero bb 🙄"); return; }
+            if(confirm("¿Segura que quieres cobrar esto? Se enviará a Xavi.")) {
+                const msg = `🏦 *NOTIFICACIÓN BANCARIA* 🏦\n\nEl usuario ARI ha cobrado un cheque por:\n💰 *${val}*\n\nDebe pagarse a la brevedad posible.`;
+                window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+            }
+        }
+
+        // 10. PÁNICO
+        function sendPanic() {
+            const btn = document.getElementById('panic-btn');
+            btn.style.animation = "none";
+            btn.style.background = "#555";
+            alert("🚨 ¡Alerta enviada! Voy en camino (o al chat).");
+            window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent("🚨 ¡ALERTA ROJA AMOR! 🚨\n\nNecesito atención urgente. ¡Hazme caso YA! 🆘")}`, '_blank');
+        }
+
+        // 11. ESPEJO
+        const canvas = document.getElementById('fog-canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.querySelector('.mirror-container');
+        let isDrawing = false;
+        function initFog() {
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            ctx.fillStyle = "rgba(200, 220, 255, 0.9)";
+            ctx.fillRect(0,0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = "#555";
+            ctx.font = "20px Montserrat";
+            ctx.textAlign = "center";
+            ctx.fillText("Límpiame porfavorcito 🙈...", canvas.width/2, canvas.height/2);
+        }
+        function scratch(x, y) {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fill();
+        }
+        function getPos(e) {
+            const r = canvas.getBoundingClientRect();
+            const t = e.changedTouches ? e.changedTouches[0] : e;
+            return { x: t.clientX - r.left, y: t.clientY - r.top };
+        }
+        ['mousedown', 'touchstart'].forEach(evt => canvas.addEventListener(evt, (e) => { e.preventDefault(); isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }));
+        ['mousemove', 'touchmove'].forEach(evt => canvas.addEventListener(evt, (e) => { e.preventDefault(); if(isDrawing) { const p = getPos(e); scratch(p.x, p.y); } }));
+        ['mouseup', 'touchend'].forEach(evt => canvas.addEventListener(evt, () => isDrawing = false));
+
+        // 12. LÓGICA DE MÚSICA (NUEVO)
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicBtn');
+            
+            if (music.paused) {
+                music.play().then(() => {
+                    btn.innerText = "⏸️"; // Icono de pausa
+                    btn.style.borderColor = "var(--accent-red)";
+                    btn.style.color = "var(--accent-red)";
+                }).catch(err => {
+                    alert("⚠️ No encuentro el archivo 'musica.mp3' o el navegador bloqueó el audio.");
+                });
+            } else {
+                music.pause();
+                btn.innerText = "🎵"; // Icono de música
+                btn.style.borderColor = "var(--accent-gold)";
+                btn.style.color = "var(--accent-gold)";
+            }
+        }
+
+        window.onload = initFog;
+    </script>
+</body>
+</html>
